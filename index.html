@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cooking-modifier macro recalculation: algorithm approaches</title>
+<style>
+:root{
+  --page-bg:#F7F6F2; --surface-1:#FFFFFF; --surface-2:#F1EFE8;
+  --text-primary:#1A1A18; --text-secondary:#5F5E5A; --text-muted:#888780;
+  --border:#E3E1D8; --border-strong:#CFCCC0;
+  --bg-accent:#E6F1FB; --text-accent:#185FA5; --border-accent:#378ADD;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --page-bg:#17161A; --surface-1:#221F26; --surface-2:#2A2730;
+    --text-primary:#F1EFE8; --text-secondary:#B4B2A9; --text-muted:#888780;
+    --border:#3A3740; --border-strong:#4A4750;
+    --bg-accent:#0C447C; --text-accent:#B5D4F4; --border-accent:#378ADD;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page-bg);color:var(--text-primary);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding:32px 16px 64px;}
+.wrap{max-width:760px;margin:0 auto;}
+h1{font-size:19px;font-weight:500;margin:0 0 24px;text-align:center;}
+.cat-purple{background:#EEEDFE;border:0.5px solid #AFA9EC;}
+.cat-purple .ct{color:#3C3489;} .cat-purple .cs{color:#534AB7;}
+.cat-teal{background:#E1F5EE;border:0.5px solid #5DCAA5;}
+.cat-teal .ct{color:#085041;} .cat-teal .cs{color:#0F6E56;}
+.cat-coral{background:#FAECE7;border:0.5px solid #F0997B;}
+.cat-coral .ct{color:#4A1B0C;} .cat-coral .cs{color:#993C1D;}
+@media (prefers-color-scheme: dark){
+  .cat-purple{background:#3C3489;border-color:#7F77DD;}
+  .cat-purple .ct{color:#EEEDFE;} .cat-purple .cs{color:#CECBF6;}
+  .cat-teal{background:#085041;border-color:#1D9E75;}
+  .cat-teal .ct{color:#E1F5EE;} .cat-teal .cs{color:#9FE1CB;}
+  .cat-coral{background:#4A1B0C;border-color:#D85A30;}
+  .cat-coral .ct{color:#FAECE7;} .cat-coral .cs{color:#F5C4B3;}
+}
+button{font-family:inherit;background:var(--surface-1);border:0.5px solid var(--border-strong);cursor:pointer;color:var(--text-primary);}
+button:hover{background:var(--surface-2);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Cooking-modifier macro recalculation: algorithm approaches</h1>
+
+<div style="display:flex;flex-direction:column;align-items:center;">
+  <div style="background:var(--surface-1);border:0.5px solid var(--border);border-radius:8px;padding:10px 20px;font-size:14px;font-weight:500;color:var(--text-primary);">
+    Cooking-modifier macro recalculation
+  </div>
+  <div style="width:1px;height:18px;background:var(--border-strong);"></div>
+  <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-muted);margin-top:-9px;"><polyline points="6 9 12 15 18 9"></polyline></svg>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:2px;align-items:stretch;">
+
+  <div class="cat-purple" style="border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <svg class="ct" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="5" x2="5" y2="19"></line><circle cx="6.5" cy="6.5" r="2.5"></circle><circle cx="17.5" cy="17.5" r="2.5"></circle></svg>
+      <span class="ct" style="font-weight:500;font-size:14px;">Heuristic multipliers</span>
+    </div>
+    <p class="cs" style="font-size:12.5px;line-height:1.5;margin:0;">Apply pre-set adjustment factors to a dish's existing macros, triggered by cooking-method keywords. Fast and auditable, needs no new data.</p>
+  </div>
+
+  <div class="cat-teal" style="border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <svg class="ct" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="9" y1="6" x2="20" y2="6"></line><line x1="9" y1="12" x2="20" y2="12"></line><line x1="9" y1="18" x2="20" y2="18"></line><line x1="4" y1="6" x2="4.01" y2="6"></line><line x1="4" y1="12" x2="4.01" y2="12"></line><line x1="4" y1="18" x2="4.01" y2="18"></line></svg>
+      <span class="ct" style="font-weight:500;font-size:14px;">Ingredient-level model</span>
+    </div>
+    <p class="cs" style="font-size:12.5px;line-height:1.5;margin:0;">Rebuild each dish from its actual ingredient quantities and recalculate macros when an ingredient is added or removed. Most accurate, needs new data.</p>
+    <div style="border-top:0.5px solid #5DCAA5;margin-top:2px;padding-top:8px;">
+      <p class="cs" style="font-size:12px;line-height:1.5;margin:0;"><span class="ct" style="font-weight:500;">Shortcut:</span> skip manual data collection. Have an LLM guess a plausible ingredient list, including oil amount, for each dish, then calculate adjustments off that estimate.</p>
+    </div>
+  </div>
+
+  <div class="cat-coral" style="border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <svg class="ct" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="14" height="10" rx="2"></rect><circle cx="9" cy="13" r="1"></circle><circle cx="15" cy="13" r="1"></circle><line x1="12" y1="8" x2="12" y2="4"></line><circle cx="12" cy="3" r="1"></circle></svg>
+      <span class="ct" style="font-weight:500;font-size:14px;">LLM-based estimation</span>
+    </div>
+    <p class="cs" style="font-size:12.5px;line-height:1.5;margin:0;">At request time, hand the model the dish's stored macros plus the modifier, and let it estimate the adjusted numbers directly, with no fixed rule table.</p>
+    <div style="border-top:0.5px solid #F0997B;margin-top:2px;padding-top:8px;">
+      <p class="cs" style="font-size:12px;line-height:1.5;margin:0;"><span class="ct" style="font-weight:500;">Already in use:</span> this is the same pattern Gemini already handles today when a dish is missing from the database, estimating its macros on the fly. Here it would estimate adjustments instead.</p>
+    </div>
+  </div>
+
+</div>
+
+<div style="margin-top:10px;">
+  <div style="width:1px;height:16px;background:#7F77DD;"></div>
+  <button id="heuristicToggle" aria-expanded="false" style="display:inline-flex;align-items:center;gap:8px;border-left:2px solid #7F77DD;border-radius:0;padding:8px 12px;font-size:12.5px;font-weight:500;">
+    <svg id="heuristicChevron" aria-hidden="true" focusable="false" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transition:transform 0.15s;flex-shrink:0;"><polyline points="6 9 12 15 18 9"></polyline></svg>
+    <span>Heuristic: how we'd derive the numbers, in plain terms</span>
+  </button>
+
+  <div id="heuristicContent" style="margin-top:10px;padding:14px 16px;background:var(--surface-1);border-radius:12px;">
+    <div style="display:flex;flex-direction:column;">
+
+      <div style="display:flex;gap:12px;">
+        <div style="display:flex;flex-direction:column;align-items:center;">
+          <div style="width:20px;height:20px;border-radius:50%;background:var(--surface-2);border:0.5px solid var(--border-strong);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0;">1</div>
+          <div style="width:1px;flex:1;background:var(--border-strong);min-height:14px;"></div>
+        </div>
+        <p style="font-size:12.5px;line-height:1.6;margin:0 0 12px;color:var(--text-secondary);">Take a dish name like "Fried Chicken" and split it into two parts: the cooking word ("fried") and the food itself ("chicken").</p>
+      </div>
+
+      <div style="display:flex;gap:12px;">
+        <div style="display:flex;flex-direction:column;align-items:center;">
+          <div style="width:20px;height:20px;border-radius:50%;background:var(--surface-2);border:0.5px solid var(--border-strong);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0;">2</div>
+          <div style="width:1px;flex:1;background:var(--border-strong);min-height:14px;"></div>
+        </div>
+        <p style="font-size:12.5px;line-height:1.6;margin:0 0 12px;color:var(--text-secondary);">Line up every dish that's really "the same food," just cooked differently: "Fried Chicken," "Grilled Chicken," and "Boiled Chicken" all get filed under "chicken."</p>
+      </div>
+
+      <div style="display:flex;gap:12px;">
+        <div style="display:flex;flex-direction:column;align-items:center;">
+          <div style="width:20px;height:20px;border-radius:50%;background:var(--surface-2);border:0.5px solid var(--border-strong);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0;">3</div>
+          <div style="width:1px;flex:1;background:var(--border-strong);min-height:14px;"></div>
+        </div>
+        <p style="font-size:12.5px;line-height:1.6;margin:0 0 12px;color:var(--text-secondary);">Only keep the "chicken" groups where we happen to already have two or more cooking versions, so there's an actual before-and-after to look at.</p>
+      </div>
+
+      <div style="display:flex;gap:12px;">
+        <div style="display:flex;flex-direction:column;align-items:center;">
+          <div style="width:20px;height:20px;border-radius:50%;background:var(--surface-2);border:0.5px solid var(--border-strong);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0;">4</div>
+          <div style="width:1px;flex:1;background:var(--border-strong);min-height:14px;"></div>
+        </div>
+        <p style="font-size:12.5px;line-height:1.6;margin:0 0 12px;color:var(--text-secondary);">For each pair, put the same portion size side by side and ask: how many fewer calories and how much less fat does the lighter version have?</p>
+      </div>
+
+      <div style="display:flex;gap:12px;">
+        <div style="display:flex;flex-direction:column;align-items:center;">
+          <div style="width:20px;height:20px;border-radius:50%;background:var(--surface-2);border:0.5px solid var(--border-strong);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0;">5</div>
+          <div style="width:1px;flex:1;background:var(--border-strong);min-height:14px;"></div>
+        </div>
+        <p style="font-size:12.5px;line-height:1.6;margin:0 0 12px;color:var(--text-secondary);">Do that across every chicken, fish, vegetable, and egg pair we can find, then take the middle-of-the-pack result. That becomes our standard rule for "grilled instead of fried," for any dish.</p>
+      </div>
+
+      <div style="display:flex;gap:12px;">
+        <div style="display:flex;flex-direction:column;align-items:center;">
+          <div style="width:20px;height:20px;border-radius:50%;background:var(--bg-accent);border:0.5px solid var(--border-accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0;color:var(--text-accent);">6</div>
+        </div>
+        <p style="font-size:12.5px;line-height:1.6;margin:0;color:var(--text-secondary);">For a request we've never seen a real pair for, like "less oil," make a reasonable guess based on the closest rule we do have. Then have a nutritionist eyeball a handful of those guesses before trusting them.</p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+(function(){
+  var btn = document.getElementById('heuristicToggle');
+  var content = document.getElementById('heuristicContent');
+  var chevron = document.getElementById('heuristicChevron');
+  content.style.display = 'none';
+  btn.addEventListener('click', function(){
+    var expanded = btn.getAttribute('aria-expanded') === 'true';
+    btn.setAttribute('aria-expanded', String(!expanded));
+    content.style.display = expanded ? 'none' : 'block';
+    chevron.style.transform = expanded ? 'rotate(0deg)' : 'rotate(-180deg)';
+  });
+})();
+</script>
+</body>
+</html>
